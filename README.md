@@ -12,8 +12,37 @@ Code shared by the My Online Judge services.
   the `OjExceptionHandler` base a service extends with `@RestControllerAdvice`), the JSON 401/403 handlers and
   the request log (registered by `OjWebAutoConfiguration`, servlet only).
 
+- `audit` — the admin audit log: every write whose handler asks for a permission is one row of the service's own
+  `t_admin_audit` (see 0.12.0).
+
 Build with `./mvnw` (Maven 3.9.9): the protobuf plugin needs Maven ≥ 3.9.6 and runs glibc binaries
 (protoc, protoc-gen-grpc-java), so Docker builds use `maven:3.9-eclipse-temurin-17`, not the Alpine image.
+
+## 0.12.0: the admin audit log
+
+A servlet service turns it on with a controller and a migration:
+
+```java
+@RestController
+@RequestMapping("/api/v1/audit/identity")
+public class AuditController extends OjAuditController { /* constructor */ }
+```
+
+```sql
+CREATE TABLE t_admin_audit (
+    id uuid NOT NULL PRIMARY KEY, created_at timestamp with time zone NOT NULL, user_id uuid,
+    username character varying(255) NOT NULL, ip character varying(45), method character varying(10) NOT NULL,
+    path character varying(512) NOT NULL, status integer NOT NULL);
+CREATE INDEX idx_admin_audit_created ON t_admin_audit USING btree (created_at DESC);
+```
+
+From then on every POST, PUT, PATCH or DELETE whose handler has `hasAuthority` or `hasAnyAuthority` in its
+`@PreAuthorize` is recorded: who, when, from which IP, the method, the path and the status answered, refused and failed
+ones included. Never the body or the query string, which may carry a password. A row that cannot be written is an
+ERROR line in the log and changes nothing for the caller. Reading needs the permission `audit:read`.
+
+`ClientIpResolver` (package `client`) moved here from identity-service: `X-Forwarded-For` counts only when the mTLS peer
+is the api-gateway.
 
 ## 0.10.0: the generation of a verdict
 
