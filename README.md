@@ -18,6 +18,12 @@ Code shared by the My Online Judge services.
 Build with `./mvnw` (Maven 3.9.9): the protobuf plugin needs Maven ≥ 3.9.6 and runs glibc binaries
 (protoc, protoc-gen-grpc-java), so Docker builds use `maven:3.9-eclipse-temurin-17`, not the Alpine image.
 
+## 0.13.0: frozen contests
+
+`ProblemInternal.ListFrozenContests` names the contests whose scoreboard is frozen. submission-service leaves their
+submissions out of public profiles, so a profile does not tell what the board hides. Deploy problem-service first: an
+older one answers UNIMPLEMENTED, and submission-service then leaves out every contest submission.
+
 ## 0.12.0: the admin audit log
 
 A servlet service turns it on with a controller and a migration:

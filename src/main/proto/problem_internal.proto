@@ -20,6 +20,8 @@ service ProblemInternal {
   rpc GetSampleTestCases(GetSampleTestCasesRequest) returns (SampleTestCases);
   // The subset of the given slugs that are ACTIVE (visible to anyone). Unknown, deleted and INACTIVE slugs are omitted.
   rpc ListVisibleSlugs(ListVisibleSlugsRequest) returns (ListVisibleSlugsResponse);
+  // The contests whose scoreboard is frozen now: nobody but the submitter may learn a verdict made in one of them.
+  rpc ListFrozenContests(ListFrozenContestsRequest) returns (ListFrozenContestsResponse);
 }
 
 message GetJudgeSpecRequest {
@@ -60,4 +62,11 @@ message ListVisibleSlugsRequest {
 
 message ListVisibleSlugsResponse {
   repeated string slugs = 1;
+}
+
+message ListFrozenContestsRequest {
+}
+
+message ListFrozenContestsResponse {
+  repeated string contest_ids = 1;
 }
