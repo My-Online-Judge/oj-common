@@ -13,7 +13,7 @@ service ProblemInternal {
   // NOT_FOUND: unknown, deleted, or INACTIVE without allow_inactive (unless contest_slug names a running contest that
   // contains it). FAILED_PRECONDITION: no test-case bundle published; also when contest_slug names a contest that is not
   // running or does not contain the problem (trailer `oj-reason: CONTEST_NOT_RUNNING`), and when the problem's checker
-  // source is missing.
+  // source is missing. A contest that is over is taken as running while user_id has a virtual contest of it going on.
   rpc GetJudgeSpec(GetJudgeSpecRequest) returns (JudgeSpec);
   // Sample test cases only; hidden contents never leave problem-service. Unknown id: empty list.
   // Deleted problems included, so old submissions stay readable.
@@ -37,7 +37,7 @@ message JudgeSpec {
   int32 time_limit_ms = 3;
   int64 memory_limit_mb = 4;
   string test_case_version = 5; // CURRENT bundle hash
-  string contest_id = 6; // set when contest_slug named a running contest that contains the problem
+  string contest_id = 6; // set when contest_slug named a running contest that contains the problem; empty in a virtual contest
   string spj_source = 7; // the checker's C++ source; empty when the problem has no checker
   string spj_version = 8; // sha256 hex of spj_source; empty when the problem has no checker
 }
